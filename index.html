@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>short.cut Studio // パーソナル短縮URLシステム</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #080d14;
+      --panel: #101824;
+      --panel-sub: #0b121b;
+      --border: #22344a;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --text: #eef6ff;
+      --muted: #8ea6c2;
+    }
+    body {
+      margin: 0;
+      padding: 20px 14px 48px;
+      background: radial-gradient(circle at top right, #111f36 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: "Segoe UI", Consolas, "Yu Gothic", sans-serif;
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #050a10;
+      font-weight: 900;
+      font-family: Consolas, monospace;
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+    .brand h1 { margin: 0; font-size: 20px; }
+    .brand span { font-size: 12px; color: var(--muted); display: block; }
+
+    .space-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .space-id-tag {
+      font-family: Consolas, monospace;
+      font-weight: bold;
+      color: var(--ok);
+      background: #102922;
+      border: 1px solid #225445;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #17283d;
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--accent);
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    input[type="text"], input[type="url"], input[type="number"], input[type="password"], input[type="datetime-local"], select {
+      width: 100%;
+      background: var(--panel-sub);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .prefix-box {
+      display: flex;
+      align-items: stretch;
+      background: var(--panel-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .prefix-box:focus-within { border-color: var(--accent); }
+    .prefix-label {
+      background: #152233;
+      color: var(--accent);
+      font-family: Consolas, monospace;
+      font-weight: bold;
+      font-size: 12px;
+      padding: 9px 10px;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      border-right: 1px solid var(--border);
+    }
+    .prefix-box input {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      font-family: Consolas, monospace;
+      font-weight: bold;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+
+    .feature-box {
+      background: var(--panel-sub);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .dest-row {
+      display: grid;
+      grid-template-columns: 1fr 86px 36px;
+      gap: 8px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    button {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.1); }
+    button.ghost {
+      background: #162233;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: normal;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    button.ghost:hover { border-color: var(--accent); color: var(--accent); }
+    button.ok-btn {
+      background: #123328;
+      color: var(--ok);
+      border: 1px solid #24634e;
+      font-weight: bold;
+      padding: 6px 11px;
+      font-size: 12px;
+    }
+    button.del-btn {
+      background: #36151b;
+      color: var(--danger);
+      border: 1px solid #6e2632;
+      font-weight: normal;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { color: var(--muted); font-size: 12px; }
+    .tag-pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: #18293d;
+      color: var(--accent);
+      border: 1px solid #2b486b;
+      margin-right: 4px;
+    }
+    .count-pill {
+      font-family: Consolas, monospace;
+      font-weight: bold;
+      background: #122b24;
+      color: var(--ok);
+      border: 1px solid #235949;
+      padding: 2px 9px;
+      border-radius: 12px;
+    }
+
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 110px;
+      padding: 10px 6px 4px;
+      background: var(--panel-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bar-fill {
+      width: 100%;
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+      border-radius: 3px 3px 0 0;
+      min-height: 2px;
+    }
+    .bar-lbl { font-size: 9px; color: var(--muted); margin-top: 3px; }
+
+    /* ▼ 標準0.5秒転送画面 ▼ */
+    #redirect-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      background-color: #f4f5f7;
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    }
+    #redirect-overlay .box {
+      background: #ffffff;
+      width: 85%;
+      max-width: 320px;
+      padding: 30px 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      text-align: center;
+      border: 1px solid #e1e4e8;
+      box-sizing: border-box;
+    }
+    #redirect-overlay .spinner {
+      width: 36px;
+      height: 36px;
+      border: 4px solid #e1e4e8;
+      border-top: 4px solid #007bff;
+      border-radius: 50%;
+      margin: 0 auto 20px;
+      animation: spin 1s linear infinite;
+    }
+    #redirect-overlay p {
+      margin: 0;
+      font-size: 16px;
+      font-weight: bold;
+      color: #333333;
+    }
+    #redirect-overlay .sub-msg {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: normal;
+      color: #666666;
+      word-break: break-all;
+    }
+    @media (min-width: 768px) {
+      #redirect-overlay .box {
+        width: auto;
+        max-width: 600px;
+        padding: 50px 80px;
+      }
+      #redirect-overlay .spinner {
+        width: 48px;
+        height: 48px;
+        margin-bottom: 24px;
+      }
+      #redirect-overlay p {
+        font-size: 20px;
+      }
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    #modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.78);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 18px;
+      max-width: 560px;
+      width: 100%;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f2438;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      z-index: 250;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="redirect-overlay">
+    <div class="box">
+      <div class="spinner" id="rd-spinner"></div>
+      <p id="rd-main-text">0.5秒後URL先に転送されます。</p>
+      <div class="sub-msg" id="rd-sub-text"></div>
+      <div id="rd-gate" style="display:none; margin-top:14px;">
+        <input type="password" id="rd-pass-in" placeholder="合言葉を入力" style="background:#fff; color:#333; border:1px solid #ccc; margin-bottom:8px;" />
+        <button type="button" id="rd-pass-btn" style="width:100%; background:#007bff;">解除して転送</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-bg">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong id="modal-title" style="color:var(--accent);">設定</strong>
+        <button class="ghost" id="modal-close">閉じる</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo-badge">short.cut</div>
+        <div>
+          <h1>short.cut Studio</h1>
+          <span>1人ずつ専用スペース分離 ・ URL即時発行 ・ 0.5秒転送画面</span>
+        </div>
+      </div>
+      <div class="space-bar">
+        <span style="color:var(--muted);">専用スペース:</span>
+        <span class="space-id-tag" id="owner-id-display">---</span>
+        <button type="button" class="ghost" id="btn-copy-owner">IDコピー</button>
+        <button type="button" class="ghost" id="btn-switch-owner">ID切替/新規</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="create">リンク作成＆一覧</button>
+      <button class="tab-btn" data-tab="analytics">アクセス解析</button>
+    </div>
+
+    <section id="tab-create">
+      <div class="card">
+        <div class="card-title">
+          <span>新規短縮URL発行（あなた専用スペース）</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>コード名（デフォルト形式: it-xxxx）</label>
+            <div class="prefix-box">
+              <div class="prefix-label">#</div>
+              <input type="text" id="in-code" placeholder="it-dsuy" />
+            </div>
+          </div>
+          <div style="display:flex; align-items:flex-end; gap:8px;">
+            <button class="ghost" id="btn-rand-code" type="button">it-xxxx 生成</button>
+            <input type="text" id="in-tag" placeholder="タグ（例: ゲーム, SNS, 共有）" />
+          </div>
+        </div>
+
+        <div class="feature-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:13px;">転送先URL（複数追加でランダム・確率マルチジャンプ分岐）</strong>
+            <button class="ghost" id="btn-add-dest" type="button">+ 分岐先を追加</button>
+          </div>
+          <div id="dest-list"></div>
+        </div>
+
+        <div class="grid-3">
+          <div class="feature-box">
+            <label>合言葉保護（任意）</label>
+            <input type="text" id="in-pass" placeholder="空欄ならパスワードなし" />
+          </div>
+          <div class="feature-box">
+            <label>ワンタイム自爆上限回数（0=無制限）</label>
+            <input type="number" id="in-max-clicks" min="0" value="0" />
+          </div>
+          <div class="feature-box">
+            <label>タイムロック解禁日時（任意）</label>
+            <input type="datetime-local" id="in-unlock-at" />
+          </div>
+        </div>
+
+        <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <button id="btn-create" type="button">リンク登録＆専用DBへ送信</button>
+          <button class="ok-btn" id="btn-sync-fb" type="button">専用DBから最新データ同期</button>
+          <button class="ghost" id="btn-push-all-fb" type="button">全データを専用DBへ一括保存</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>あなたの登録済み短縮URL一覧</span>
+          <input type="text" id="filter-tag" placeholder="コード名・タグで絞り込み..." style="max-width:230px; padding:5px 9px;" />
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>コード / 発行URL</th>
+                <th>転送先＆特殊条件</th>
+                <th>アクセス数</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="links-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-analytics" style="display:none;">
+      <div class="card">
+        <div class="card-title">
+          <span>24時間別アクセス推移（あなたのスペース合計）</span>
+          <span id="total-clicks-lbl" class="count-pill">TOTAL: 0</span>
+        </div>
+        <div class="chart-bars" id="hourly-chart"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>デバイス別アクセス内訳</span></div>
+          <div id="device-stats" style="font-size:13px; line-height:1.9;"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>直近のリダイレクトログ</span></div>
+          <div id="recent-logs" style="font-size:12px; color:var(--muted); max-height:180px; overflow-y:auto;"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const OWNER_KEY = "shortcut_owner_space_id_v1";
+    const DATA_PREFIX = "shortcut_danger_links_space_";
+    const CONFIG_CANDIDATES = [
+      "./firebase_config.txt",
+      "../firebase_config.txt",
+      "../../firebase_config.txt"
+    ];
+
+    let cachedEndpointBase = "";
+
+    function createNewOwnerId() {
+      const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+      let id = "usr_";
+      for (let i = 0; i < 10; i++) id += chars[Math.floor(Math.random() * chars.length)];
+      return id;
+    }
+
+    function getOwnerId() {
+      let id = localStorage.getItem(OWNER_KEY);
+      if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) {
+        id = createNewOwnerId();
+        localStorage.setItem(OWNER_KEY, id);
+      }
+      return id;
+    }
+
+    function setOwnerId(newId) {
+      localStorage.setItem(OWNER_KEY, newId);
+      updateOwnerBadges();
+    }
+
+    function updateOwnerBadges() {
+      document.getElementById("owner-id-display").textContent = getOwnerId();
+    }
+
+    function getStorageKey() {
+      return DATA_PREFIX + getOwnerId();
+    }
+
+    async function resolveEndpointBase() {
+      if (cachedEndpointBase) return cachedEndpointBase;
+      for (const relPath of CONFIG_CANDIDATES) {
+        try {
+          const res = await fetch(relPath, { cache: "no-store" });
+          if (!res.ok) continue;
+          const raw = (await res.text()).trim();
+          const line = raw.split(/\r?\n/).map(s => s.trim()).find(s => s && !s.startsWith("#"));
+          if (line && /^https?:\/\//i.test(line)) {
+            cachedEndpointBase = line.replace(/\/+$/, "");
+            return cachedEndpointBase;
+          }
+        } catch (e) {}
+      }
+      return "";
+    }
+
+    function loadLinks() {
+      try {
+        return JSON.parse(localStorage.getItem(getStorageKey()) || "{}");
+      } catch {
+        return {};
+      }
+    }
+    function saveLinks(links) {
+      localStorage.setItem(getStorageKey(), JSON.stringify(links));
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => (el.style.display = "none"), 3000);
+    }
+
+    function generateItCode() {
+      const chars = "abcdefghijklmnopqrstuvwxyz";
+      let tail = "";
+      for (let i = 0; i < 4; i++) tail += chars[Math.floor(Math.random() * chars.length)];
+      return "it-" + tail;
+    }
+
+    function pickDestination(dests) {
+      if (!dests || dests.length === 0) return "https://example.com";
+      if (dests.length === 1) return dests[0].url;
+      const total = dests.reduce((s, d) => s + (Number(d.weight) || 1), 0);
+      let r = Math.random() * total;
+      for (const d of dests) {
+        r -= Number(d.weight) || 1;
+        if (r <= 0) return d.url;
+      }
+      return dests[0].url;
+    }
+
+    function detectDevice() {
+      return /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) ? "Mobile" : "PC";
+    }
+
+    async function pushLinkToRemote(code, item) {
+      const base = await resolveEndpointBase();
+      if (!base) return false;
+      const ownerId = getOwnerId();
+      const payload = {
+        destinations: item.destinations,
+        tag: item.tag || "",
+        passphrase: item.passphrase || "",
+        maxClicks: item.maxClicks || 0,
+        unlockAt: item.unlockAt || "",
+        createdAt: item.createdAt || Date.now()
+      };
+      // 専用スペース階層と、外部アクセス検索用のコードインデックスを保存
+      await Promise.all([
+        fetch(`${base}/danger/${encodeURIComponent(ownerId)}/${encodeURIComponent(code)}/config.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }),
+        fetch(`${base}/code_index/${encodeURIComponent(code)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ownerId })
+        })
+      ]);
+      return true;
+    }
+
+    async function deleteLinkFromRemote(code) {
+      const base = await resolveEndpointBase();
+      if (!base) return;
+      const ownerId = getOwnerId();
+      await Promise.all([
+        fetch(`${base}/danger/${encodeURIComponent(ownerId)}/${encodeURIComponent(code)}.json`, { method: "DELETE" }),
+        fetch(`${base}/code_index/${encodeURIComponent(code)}.json`, { method: "DELETE" })
+      ]);
+    }
+
+    // #コード でアクセスされた際の0.5秒リダイレクト処理（ローカル＆Firebase両対応）
+    async function handleHashRedirect() {
+      const rawHash = decodeURIComponent(window.location.hash.replace(/^#/, "").trim());
+      if (!rawHash) return false;
+
+      // "ownerId/code" 形式または "code" 単体形式の両方に対応
+      let targetOwner = "";
+      let code = rawHash;
+      if (rawHash.includes("/")) {
+        const parts = rawHash.split("/");
+        targetOwner = parts[0];
+        code = parts.slice(1).join("/");
+      }
+
+      const overlay = document.getElementById("redirect-overlay");
+      const mainText = document.getElementById("rd-main-text");
+      const subText = document.getElementById("rd-sub-text");
+      const spinner = document.getElementById("rd-spinner");
+      const gate = document.getElementById("rd-gate");
+
+      overlay.style.display = "flex";
+      mainText.textContent = "0.5秒後URL先に転送されます。";
+
+      const links = loadLinks();
+      let item = links[code];
+      let resolvedOwner = targetOwner || getOwnerId();
+      let remoteCount = item ? (item.clicks || 0) : 0;
+
+      const base = await resolveEndpointBase();
+      if (base) {
+        try {
+          if (!targetOwner) {
+            const idxRes = await fetch(`${base}/code_index/${encodeURIComponent(code)}.json`, { cache: "no-store" });
+            const idxData = await idxRes.json();
+            if (idxData && idxData.ownerId) resolvedOwner = idxData.ownerId;
+          }
+          const remoteRes = await fetch(
+            `${base}/danger/${encodeURIComponent(resolvedOwner)}/${encodeURIComponent(code)}.json`,
+            { cache: "no-store" }
+          );
+          const remoteData = await remoteRes.json();
+          if (remoteData && remoteData.config) {
+            item = remoteData.config;
+            remoteCount = remoteData.logs ? Object.keys(remoteData.logs).length : remoteCount;
+          }
+        } catch (e) {}
+      }
+
+      if (!item) {
+        spinner.style.display = "none";
+        mainText.textContent = "指定された短縮URLが見つかりません。";
+        subText.textContent = `#${code}`;
+        return true;
+      }
+
+      if (item.maxClicks > 0 && remoteCount >= item.maxClicks) {
+        spinner.style.display = "none";
+        mainText.textContent = "このリンクはアクセス上限に達しました。";
+        subText.textContent = `上限 (${item.maxClicks}回) を超過しています。`;
+        return true;
+      }
+
+      if (item.unlockAt && Date.now() < new Date(item.unlockAt).getTime()) {
+        spinner.style.display = "none";
+        mainText.textContent = "解禁日時までロックされています。";
+        subText.textContent = `解禁予定: ${new Date(item.unlockAt).toLocaleString()}`;
+        return true;
+      }
+
+      const executeRedirect = () => {
+        const targetUrl = pickDestination(item.destinations);
+        const now = Date.now();
+        const device = detectDevice();
+
+        if (links[code]) {
+          links[code].clicks = (links[code].clicks || 0) + 1;
+          links[code].logs = links[code].logs || [];
+          links[code].logs.push({ ts: now, device, target: targetUrl });
+          if (links[code].logs.length > 200) links[code].logs.shift();
+          saveLinks(links);
+        }
+
+        if (base && resolvedOwner) {
+          const blob = new Blob(
+            [JSON.stringify({ ts: now, device, target: targetUrl })],
+            { type: "application/json" }
+          );
+          navigator.sendBeacon(
+            `${base}/danger/${encodeURIComponent(resolvedOwner)}/${encodeURIComponent(code)}/logs.json`,
+            blob
+          );
+        }
+
+        mainText.textContent = "0.5秒後URL先に転送されます。";
+        subText.textContent = targetUrl;
+
+        setTimeout(() => {
+          window.location.replace(targetUrl);
+        }, 500);
+      };
+
+      if (item.passphrase) {
+        spinner.style.display = "none";
+        mainText.textContent = "合言葉を入力してください。";
+        gate.style.display = "block";
+        document.getElementById("rd-pass-btn").onclick = () => {
+          if (document.getElementById("rd-pass-in").value === item.passphrase) {
+            gate.style.display = "none";
+            spinner.style.display = "block";
+            executeRedirect();
+          } else {
+            subText.textContent = "合言葉が正しくありません。";
+          }
+        };
+        return true;
+      }
+
+      executeRedirect();
+      return true;
+    }
+
+    const destListEl = document.getElementById("dest-list");
+    function addDestRow(url = "", weight = 1) {
+      const row = document.createElement("div");
+      row.className = "dest-row";
+      row.innerHTML = `
+        <input type="url" class="dest-url" placeholder="https://example.com/target" value="${url}" />
+        <input type="number" class="dest-weight" min="1" max="100" value="${weight}" title="分岐の重み比率" />
+        <button type="button" class="del-btn" title="削除">×</button>
+      `;
+      row.querySelector(".del-btn").onclick = () => {
+        if (destListEl.children.length > 1) row.remove();
+      };
+      destListEl.appendChild(row);
+    }
+    addDestRow();
+
+    document.getElementById("btn-add-dest").onclick = () => addDestRow();
+    document.getElementById("btn-rand-code").onclick = () => {
+      document.getElementById("in-code").value = generateItCode();
+    };
+
+    function openModal(title, htmlContent) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML = htmlContent;
+      document.getElementById("modal-bg").style.display = "flex";
+    }
+    document.getElementById("modal-close").onclick = () => {
+      document.getElementById("modal-bg").style.display = "none";
+    };
+
+    document.getElementById("btn-copy-owner").onclick = async () => {
+      await navigator.clipboard.writeText(getOwnerId());
+      toast("専用スペースIDをコピーしました");
+    };
+
+    document.getElementById("btn-switch-owner").onclick = () => {
+      const cur = getOwnerId();
+      openModal(
+        "専用スペースIDの切り替え・新規作成",
+        `
+          <p style="font-size:12px; color:var(--muted); margin-top:0;">
+            スペースIDごとに保存先が完全に分離されるため、他のユーザーのデータと混ざりません。<br>
+            別端末のデータを引き継ぐ場合はIDを入力して「切り替え」を、新しい自分用スペースを作る場合は「新規IDを発行」を押してください。
+          </p>
+          <label>使用する専用スペースID（半角英数字・アンダースコア・ハイフン）</label>
+          <input type="text" id="modal-owner-in" value="${cur}" />
+          <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" id="modal-owner-apply">このIDに切り替える</button>
+            <button type="button" class="ok-btn" id="modal-owner-new">新しい専用IDを自動発行</button>
+          </div>
+        `
+      );
+      document.getElementById("modal-owner-apply").onclick = () => {
+        const val = document.getElementById("modal-owner-in").value.trim();
+        if (!/^[a-zA-Z0-9_-]{4,40}$/.test(val)) {
+          toast("4〜40文字の半角英数字・ハイフン・アンダースコアで指定してください");
+          return;
+        }
+        setOwnerId(val);
+        document.getElementById("modal-bg").style.display = "none";
+        renderLinks();
+        toast(`専用スペース「${val}」に切り替えました`);
+      };
+      document.getElementById("modal-owner-new").onclick = () => {
+        const fresh = createNewOwnerId();
+        setOwnerId(fresh);
+        document.getElementById("modal-bg").style.display = "none";
+        renderLinks();
+        toast(`新しい専用スペース「${fresh}」を作成しました`);
+      };
+    };
+
+    document.getElementById("btn-create").onclick = async () => {
+      let code = document.getElementById("in-code").value.trim() || generateItCode();
+      const tag = document.getElementById("in-tag").value.trim();
+      const passphrase = document.getElementById("in-pass").value;
+      const maxClicks = Math.max(0, parseInt(document.getElementById("in-max-clicks").value || "0", 10));
+      const unlockAt = document.getElementById("in-unlock-at").value;
+
+      if (!/^[a-zA-Z0-9_-]+$/.test(code)) {
+        toast("コード名は半角英数字・ハイフン・アンダースコアのみ使用できます");
+        return;
+      }
+
+      const destinations = [];
+      for (const row of destListEl.querySelectorAll(".dest-row")) {
+        let u = row.querySelector(".dest-url").value.trim();
+        const w = Math.max(1, parseInt(row.querySelector(".dest-weight").value || "1", 10));
+        if (!u) continue;
+        if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+        try {
+          new URL(u);
+          destinations.push({ url: u, weight: w });
+        } catch {
+          toast(`無効なURL: ${u}`);
+          return;
+        }
+      }
+
+      if (!destinations.length) {
+        toast("転送先URLを1つ以上入力してください");
+        return;
+      }
+
+      const links = loadLinks();
+      const prev = links[code] || { clicks: 0, logs: [], createdAt: Date.now() };
+      links[code] = {
+        destinations,
+        tag,
+        passphrase,
+        maxClicks,
+        unlockAt,
+        clicks: prev.clicks,
+        logs: prev.logs,
+        createdAt: prev.createdAt
+      };
+      saveLinks(links);
+
+      try {
+        const synced = await pushLinkToRemote(code, links[code]);
+        toast(synced
+          ? `#${code} を登録し専用DBへ同期しました`
+          : `#${code} を保存しました（firebase_config.txt 未検出のためローカル保持）`
+        );
+      } catch (e) {
+        toast(`ローカル保存完了（通信エラー: ${e.message}）`);
+      }
+
+      document.getElementById("in-code").value = "";
+      document.getElementById("in-tag").value = "";
+      document.getElementById("in-pass").value = "";
+      document.getElementById("in-max-clicks").value = "0";
+      document.getElementById("in-unlock-at").value = "";
+      destListEl.innerHTML = "";
+      addDestRow();
+      renderLinks();
+    };
+
+    document.getElementById("btn-push-all-fb").onclick = async () => {
+      const base = await resolveEndpointBase();
+      if (!base) return toast("firebase_config.txt が見つかりません");
+      const links = loadLinks();
+      let cnt = 0;
+      for (const [code, item] of Object.entries(links)) {
+        await pushLinkToRemote(code, item);
+        cnt++;
+      }
+      toast(`あなたの全 ${cnt} 件を専用DBへ保存しました`);
+    };
+
+    document.getElementById("btn-sync-fb").onclick = async () => {
+      const base = await resolveEndpointBase();
+      if (!base) return toast("firebase_config.txt が見つかりません");
+      const ownerId = getOwnerId();
+      try {
+        const res = await fetch(`${base}/danger/${encodeURIComponent(ownerId)}.json`, { cache: "no-store" });
+        const remote = (await res.json()) || {};
+        const links = loadLinks();
+        for (const [code, data] of Object.entries(remote)) {
+          if (!data) continue;
+          const entries = data.logs ? Object.values(data.logs) : [];
+          const baseItem = links[code] || {
+            destinations: [{ url: "https://example.com", weight: 1 }],
+            tag: "",
+            passphrase: "",
+            maxClicks: 0,
+            unlockAt: "",
+            createdAt: Date.now()
+          };
+          links[code] = Object.assign(baseItem, data.config || {}, {
+            clicks: Math.max(baseItem.clicks || 0, entries.length),
+            logs: entries.slice(-200)
+          });
+        }
+        saveLinks(links);
+        renderLinks();
+        toast("専用DBから最新データを同期しました");
+      } catch (e) {
+        toast(`同期エラー: ${e.message}`);
+      }
+    };
+
+    function renderLinks() {
+      updateOwnerBadges();
+      const filter = document.getElementById("filter-tag").value.trim().toLowerCase();
+      const links = loadLinks();
+      const tbody = document.getElementById("links-tbody");
+      tbody.innerHTML = "";
+
+      const entries = Object.entries(links)
+        .filter(([code, it]) => !filter || code.toLowerCase().includes(filter) || (it.tag || "").toLowerCase().includes(filter))
+        .sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+
+      if (!entries.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted); padding:20px;">このスペースにはまだデータがありません。上のフォームから新規発行してください。</td></tr>`;
+        return;
+      }
+
+      const selfBase = window.location.href.split("#")[0];
+
+      for (const [code, item] of entries) {
+        const shareUrl = `${selfBase}#${encodeURIComponent(code)}`;
+        const badges = [];
+        if (item.tag) badges.push(`<span class="tag-pill">#${item.tag}</span>`);
+        if (item.destinations.length > 1) badges.push(`<span class="tag-pill">分岐(${item.destinations.length})</span>`);
+        if (item.passphrase) badges.push(`<span class="tag-pill">合言葉</span>`);
+        if (item.maxClicks > 0) badges.push(`<span class="tag-pill">上限${item.maxClicks}回</span>`);
+        if (item.unlockAt) badges.push(`<span class="tag-pill">ロック</span>`);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>
+            <div style="font-family:Consolas,monospace; font-weight:bold; color:var(--accent);">#${code}</div>
+            <div style="font-size:11px; color:var(--muted); max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${shareUrl}</div>
+            <div style="margin-top:4px;">${badges.join("")}</div>
+          </td>
+          <td style="max-width:250px;">
+            <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted);">${item.destinations[0].url}</div>
+            ${item.destinations.length > 1 ? `<div style="font-size:11px; color:var(--accent);">ほか ${item.destinations.length - 1} 件</div>` : ""}
+          </td>
+          <td><span class="count-pill">${item.clicks || 0}</span></td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="ok-btn" data-copy-url="${code}">URLのコピー</button>
+            <button type="button" class="ghost" data-edit="${code}">編集</button>
+            <button type="button" class="del-btn" data-del="${code}">削除</button>
+          </td>
+        `;
+
+        // 1. URLのコピー
+        tr.querySelector("[data-copy-url]").onclick = async () => {
+          await navigator.clipboard.writeText(shareUrl);
+          toast(`URLをコピーしました: ${shareUrl}`);
+        };
+
+        // 2. 編集
+        tr.querySelector("[data-edit]").onclick = () => {
+          document.getElementById("in-code").value = code;
+          document.getElementById("in-tag").value = item.tag || "";
+          document.getElementById("in-pass").value = item.passphrase || "";
+          document.getElementById("in-max-clicks").value = item.maxClicks || 0;
+          document.getElementById("in-unlock-at").value = item.unlockAt || "";
+          destListEl.innerHTML = "";
+          item.destinations.forEach(d => addDestRow(d.url, d.weight));
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          toast(`#${code} を編集フォームに読み込みました`);
+        };
+
+        // 3. 削除
+        tr.querySelector("[data-del]").onclick = async () => {
+          const cur = loadLinks();
+          delete cur[code];
+          saveLinks(cur);
+          renderLinks();
+          try { await deleteLinkFromRemote(code); } catch (e) {}
+          toast(`#${code} を削除しました`);
+        };
+
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderAnalytics() {
+      const links = loadLinks();
+      const hourly = new Array(24).fill(0);
+      let pc = 0, mobile = 0, total = 0;
+      const allLogs = [];
+
+      for (const [code, item] of Object.entries(links)) {
+        total += item.clicks || 0;
+        for (const lg of item.logs || []) {
+          hourly[new Date(lg.ts).getHours()]++;
+          if (lg.device === "Mobile") mobile++;
+          else pc++;
+          allLogs.push({ code, ...lg });
+        }
+      }
+
+      document.getElementById("total-clicks-lbl").textContent = `TOTAL: ${total}`;
+      const maxH = Math.max(1, ...hourly);
+      const chartEl = document.getElementById("hourly-chart");
+      chartEl.innerHTML = "";
+      hourly.forEach((cnt, h) => {
+        const col = document.createElement("div");
+        col.className = "bar-col";
+        col.innerHTML = `
+          <div class="bar-fill" style="height:${Math.round((cnt / maxH) * 85)}%;" title="${h}時台: ${cnt}件"></div>
+          <div class="bar-lbl">${h}</div>
+        `;
+        chartEl.appendChild(col);
+      });
+
+      document.getElementById("device-stats").innerHTML = `
+        <div>PC ブラウザ: <strong>${pc}</strong> 回</div>
+        <div>スマートフォン / モバイル: <strong>${mobile}</strong> 回</div>
+      `;
+
+      allLogs.sort((a, b) => b.ts - a.ts);
+      document.getElementById("recent-logs").innerHTML = allLogs.length
+        ? allLogs.slice(0, 30).map(l => `<div>[${new Date(l.ts).toLocaleTimeString()}] <strong>#${l.code}</strong> (${l.device}) → ${l.target}</div>`).join("")
+        : "まだログがありません。";
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const t = btn.dataset.tab;
+        ["create", "analytics"].forEach(id => {
+          document.getElementById("tab-" + id).style.display = id === t ? "block" : "none";
+        });
+        if (t === "analytics") renderAnalytics();
+      };
+    });
+
+    document.getElementById("filter-tag").oninput = renderLinks;
+
+    (async function bootstrap() {
+      const redirected = await handleHashRedirect();
+      if (!redirected) {
+        updateOwnerBadges();
+        renderLinks();
+        const base = await resolveEndpointBase();
+        if (base) toast("外部テキスト設定を読み込みました");
+      }
+    })();
+  </script>
+</body>
+</html>
