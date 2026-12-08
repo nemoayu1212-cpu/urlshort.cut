@@ -299,6 +299,13 @@
       color: #666666;
       word-break: break-all;
     }
+    #redirect-overlay .countdown-msg {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      font-family: Consolas, monospace;
+      color: #007bff;
+    }
     @media (min-width: 768px) {
       #redirect-overlay .box {
         width: auto;
@@ -358,6 +365,7 @@
       <div class="spinner" id="rd-spinner"></div>
       <p id="rd-main-text">0.5秒後URL先に転送されます。</p>
       <div class="sub-msg" id="rd-sub-text"></div>
+      <div class="countdown-msg" id="rd-countdown" style="display:none;"></div>
       <div id="rd-gate" style="display:none; margin-top:14px;">
         <input type="password" id="rd-pass-in" placeholder="合言葉を入力" style="background:#fff; color:#333; border:1px solid #ccc; margin-bottom:8px;" />
         <button type="button" id="rd-pass-btn" style="width:100%; background:#007bff;">解除して転送</button>
@@ -591,6 +599,18 @@
       return /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) ? "Mobile" : "PC";
     }
 
+    function formatRemaining(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const minutes = Math.floor((totalSec % 3600) / 60);
+      const seconds = totalSec % 60;
+      const hh = String(hours).padStart(2, "0");
+      const mm = String(minutes).padStart(2, "0");
+      const ss = String(seconds).padStart(2, "0");
+      return days > 0 ? `${days}日 ${hh}:${mm}:${ss}` : `${hh}:${mm}:${ss}`;
+    }
+
     async function pushLinkToRemote(code, item) {
       const base = await resolveEndpointBase();
       if (!base) return false;
@@ -603,7 +623,6 @@
         unlockAt: item.unlockAt || "",
         createdAt: item.createdAt || Date.now()
       };
-      // 専用スペース階層と、外部アクセス検索用のコードインデックスを保存
       await Promise.all([
         fetch(`${base}/danger/${encodeURIComponent(ownerId)}/${encodeURIComponent(code)}/config.json`, {
           method: "PUT",
@@ -634,7 +653,6 @@
       const rawHash = decodeURIComponent(window.location.hash.replace(/^#/, "").trim());
       if (!rawHash) return false;
 
-      // "ownerId/code" 形式または "code" 単体形式の両方に対応
       let targetOwner = "";
       let code = rawHash;
       if (rawHash.includes("/")) {
@@ -646,10 +664,14 @@
       const overlay = document.getElementById("redirect-overlay");
       const mainText = document.getElementById("rd-main-text");
       const subText = document.getElementById("rd-sub-text");
+      const countdownEl = document.getElementById("rd-countdown");
       const spinner = document.getElementById("rd-spinner");
       const gate = document.getElementById("rd-gate");
+      const passInput = document.getElementById("rd-pass-in");
+      const passBtn = document.getElementById("rd-pass-btn");
 
       overlay.style.display = "flex";
+      countdownEl.style.display = "none";
       mainText.textContent = "0.5秒後URL先に転送されます。";
 
       const links = loadLinks();
@@ -691,14 +713,8 @@
         return true;
       }
 
-      if (item.unlockAt && Date.now() < new Date(item.unlockAt).getTime()) {
-        spinner.style.display = "none";
-        mainText.textContent = "解禁日時までロックされています。";
-        subText.textContent = `解禁予定: ${new Date(item.unlockAt).toLocaleString()}`;
-        return true;
-      }
-
       const executeRedirect = () => {
+        countdownEl.style.display = "none";
         const targetUrl = pickDestination(item.destinations);
         const now = Date.now();
         const device = detectDevice();
@@ -722,6 +738,7 @@
           );
         }
 
+        spinner.style.display = "block";
         mainText.textContent = "0.5秒後URL先に転送されます。";
         subText.textContent = targetUrl;
 
@@ -730,23 +747,62 @@
         }, 500);
       };
 
-      if (item.passphrase) {
+      const proceedAfterUnlock = () => {
+        countdownEl.style.display = "none";
+        if (item.passphrase) {
+          spinner.style.display = "none";
+          subText.textContent = "";
+          mainText.textContent = "合言葉を入力してください。";
+          gate.style.display = "block";
+
+          const submitPass = () => {
+            if (passInput.value === item.passphrase) {
+              gate.style.display = "none";
+              subText.textContent = "";
+              spinner.style.display = "block";
+              executeRedirect();
+            } else {
+              subText.textContent = "合言葉が正しくありません。";
+            }
+          };
+
+          passBtn.onclick = submitPass;
+          passInput.onkeydown = (ev) => {
+            if (ev.key === "Enter") {
+              ev.preventDefault();
+              submitPass();
+            }
+          };
+          return;
+        }
+
+        executeRedirect();
+      };
+
+      const unlockMs = item.unlockAt ? new Date(item.unlockAt).getTime() : 0;
+      if (unlockMs && Date.now() < unlockMs) {
         spinner.style.display = "none";
-        mainText.textContent = "合言葉を入力してください。";
-        gate.style.display = "block";
-        document.getElementById("rd-pass-btn").onclick = () => {
-          if (document.getElementById("rd-pass-in").value === item.passphrase) {
-            gate.style.display = "none";
-            spinner.style.display = "block";
-            executeRedirect();
-          } else {
-            subText.textContent = "合言葉が正しくありません。";
+        mainText.textContent = "解禁日時までロックされています。";
+        subText.textContent = `解禁予定: ${new Date(unlockMs).toLocaleString()}`;
+        countdownEl.style.display = "block";
+
+        const updateTimer = () => {
+          const rem = unlockMs - Date.now();
+          if (rem <= 0) {
+            clearInterval(timerId);
+            countdownEl.textContent = "残り時間: 00:00:00";
+            proceedAfterUnlock();
+            return;
           }
+          countdownEl.textContent = `残り時間: ${formatRemaining(rem)}`;
         };
+
+        updateTimer();
+        const timerId = setInterval(updateTimer, 1000);
         return true;
       }
 
-      executeRedirect();
+      proceedAfterUnlock();
       return true;
     }
 
@@ -978,13 +1034,11 @@
           </td>
         `;
 
-        // 1. URLのコピー
         tr.querySelector("[data-copy-url]").onclick = async () => {
           await navigator.clipboard.writeText(shareUrl);
           toast(`URLをコピーしました: ${shareUrl}`);
         };
 
-        // 2. 編集
         tr.querySelector("[data-edit]").onclick = () => {
           document.getElementById("in-code").value = code;
           document.getElementById("in-tag").value = item.tag || "";
@@ -997,7 +1051,6 @@
           toast(`#${code} を編集フォームに読み込みました`);
         };
 
-        // 3. 削除
         tr.querySelector("[data-del]").onclick = async () => {
           const cur = loadLinks();
           delete cur[code];
